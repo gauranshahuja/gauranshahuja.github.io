@@ -1,0 +1,51 @@
+BUILD NOTES - app/ in this folder
+==================================
+
+What it is
+  An unofficial static demo build of the frontend of kubeflow/notebooks (Apache-2.0, see
+  LICENSE.txt), at commit 25890365e27be3749ea5a774a2409bd2d312aa15, the head of the default
+  branch notebooks-v2 when it was built on 19 Nov 2026. That commit contains the merge commit of
+  pull request #1441, 6ad084d3193178a2bb634431279771d231fa0216.
+  https://github.com/kubeflow/notebooks/tree/25890365e27be3749ea5a774a2409bd2d312aa15
+  Not affiliated with or endorsed by Kubeflow.
+
+  The frontend source is unchanged. It was built with the project's own production webpack
+  config, with the app's in-app mock API switched on and the public path set to
+  /demos/kubeflow-1441/app/ . The workspaces and secrets are the project's mock data; there is no
+  backend and nothing is saved. The exact build command was not written down at build time.
+
+What was added or changed around the build output so it can be hosted as static files
+  1. app/index.html - the index.html the build emitted, with the changes listed in the comment at
+     the top of that file: the three Google Fonts <link> tags removed; the <link id="icon"> that
+     points at the root of the host removed; the <title> changed and a robots noindex meta added;
+     a short script added that refuses fetch() requests to other origins (the mock data points
+     its workspace-kind icons at jupyter.org and wikimedia.org; the app then shows its own
+     fallback icon).
+  2. Copies of that same index.html at the app's routes, so that a reload or a direct link to a
+     route works on a static host without rewrite rules:
+       app/workspaces/  app/workspaces/create/  app/workspaces/edit/
+       app/workspacekinds/  app/workspacekinds/create/
+       app/workspacekinds/jupyterlab1|2|3/edit/  app/workspacekinds/jupyterlab1|2|3/summary/
+  3. app/api/v1/user - a one-line static JSON file answering the one request the app makes
+     outside its mock API: {"data":{"userId":"kubeflow-user","clusterAdmin":true}}
+
+  Everything else in app/ (the .js bundles and their .LICENSE.txt files, app.css, fonts/, images/,
+  the .svg and font files, mf-manifest.json, mf-stats.json, favicon.ico) is build output.
+
+Hosting
+  app/index.html uses absolute paths (/demos/kubeflow-1441/app/...), so the folder has to be
+  served from exactly that path on the host.
+
+Known in this build
+  - The hashed .woff2 files next to app.css are short text stubs, not fonts (the real fonts are in
+    app/fonts/). The browser logs "Failed to decode downloaded font" and the app's text uses a
+    fallback font. Whether the project's own deployments behave the same was not checked.
+  - On the workspace edit form the app logs three PatternFly console errors about clickable cards
+    without an accessible name. They come from the app's own code at this commit.
+
+Checked 23 Nov 2026 (headless Chrome, 1440 x 900, served over http at the path above)
+  - app/ renders the workspace list; no uncaught exceptions; no failed requests; no requests to
+    other origins.
+  - The seven steps on the demo page run in the frame: after Attach on an empty form,
+    "Error: Secret name is required" is in the dialog footer directly above Attach and Cancel;
+    with a name typed it reads "Error: Key is required (pair 1)"; with a key typed it is gone.

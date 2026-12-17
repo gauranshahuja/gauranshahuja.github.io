@@ -1,0 +1,32 @@
+<!doctype html>
+<!--
+  UNOFFICIAL DEMO BUILD of kubeflow/notebooks (Apache-2.0), commit 25890365e27be3749ea5a774a2409bd2d312aa15.
+  Not affiliated with or endorsed by Kubeflow. Built for a portfolio page; see ../BUILD-NOTES.txt.
+
+  This file is the index.html that the project's production webpack config emitted, with these changes:
+    1. removed: the three <link> tags that load the Roboto font from Google Fonts
+       (so the page makes no requests to other sites; text falls back to a system font);
+    2. removed: <link id="icon" href="/images/favicon.ico">, which points at the root of the host;
+    3. changed: the <title>; added: the robots noindex meta;
+    4. added: the script below, which refuses requests to other origins. The project's mock data points
+       its workspace-kind icons at jupyter.org and wikimedia.org; with the request refused, the app
+       shows its own fallback icon.
+  The JavaScript and CSS files next to it are unchanged build output.
+-->
+<html lang="en-US"><head><meta charset="utf-8"/><meta name="robots" content="noindex"/>
+<script>
+/* Demo build only, not part of kubeflow/notebooks: no requests to other origins. */
+(function () {
+  var realFetch = window.fetch;
+  window.fetch = function (input) {
+    try {
+      var url = new URL(typeof input === 'string' ? input : input.url, document.baseURI);
+      if (url.origin !== location.origin) {
+        return Promise.reject(new TypeError('Request to ' + url.origin + ' refused: static demo build'));
+      }
+    } catch (e) {}
+    return realFetch.apply(this, arguments);
+  };
+})();
+</script>
+<title>Kubeflow Workspaces · unofficial demo build of kubeflow/notebooks</title><meta content="Kubeflow Workspaces" id="appName" name="application-name"/><meta content="width=device-width,initial-scale=1" name="viewport"/><base href="/demos/kubeflow-1441/app/"><link rel="icon" href="/demos/kubeflow-1441/app/favicon.ico"><script defer="defer" src="/demos/kubeflow-1441/app/app.bundle.js"></script><link href="/demos/kubeflow-1441/app/app.css" rel="stylesheet"></head><body><noscript>Enabling JavaScript is required to run this app.</noscript><div id="root"></div></body></html>

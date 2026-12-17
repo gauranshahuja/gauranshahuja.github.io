@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Numbered pager, page kept after a revert · Gauransh Ahuja</title>
+<meta name="description" content="Open Library (Internet Archive), pull request #13731: the admin edit-history page keeps its page after a revert and has a numbered pager. Before and after recordings.">
+<!-- Demo builds and recordings of other projects are not meant to be indexed as if they were official. -->
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#060607">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%23060607'/%3E%3Cpath fill='%23c8ff2e' d='M5 1h2v2h-2zM7 1h2v2h-2zM9 1h2v2h-2zM3 3h2v2h-2zM11 3h2v2h-2zM3 5h2v2h-2zM3 7h2v2h-2zM7 7h2v2h-2zM9 7h2v2h-2zM11 7h2v2h-2zM3 9h2v2h-2zM11 9h2v2h-2zM3 11h2v2h-2zM11 11h2v2h-2zM5 13h2v2h-2zM7 13h2v2h-2zM9 13h2v2h-2z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../demo.css">
+<style>
+  code { font: 400 .92em var(--mono); color: var(--ink); overflow-wrap: anywhere; }
+  .cap { font-size: 14px; color: var(--soft); margin: 14px 0 0; max-width: 78ch; }
+  .shot a { display: block; }
+  .shot a:hover img { outline: 1px solid var(--lime); outline-offset: -1px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <p class="lbl"><span class="sq"></span><a href="../../index.html#open-source">Gauransh Ahuja · back to the résumé</a></p>
+    <p class="lbl">Demo · merged pull request</p>
+  </div>
+  <main>
+    <p class="lbl kicker">Internet Archive · Open Library</p>
+    <h1>Numbered pager; the page is kept after a revert</h1>
+    <p class="lede">On the admin edit-history page, reverting edits from page 2 used to send the admin back to page 1, and the pager was a previous and a next arrow. After the change the list stays on the page it was on, and the pager shows page numbers.</p>
+    <ul class="prs">
+      <li><a href="https://github.com/internetarchive/openlibrary/pull/13731"><b>#13731</b> merged 1 Oct 2026 ↗</a></li>
+    </ul>
+
+    <section>
+      <h2>Before and after</h2>
+      <div class="ba">
+        <figure class="panel">
+          <video controls muted playsinline preload="metadata" width="1280" height="720" poster="before-2-after-submit-lands-on-page-1.png" src="before.webm" aria-label="Recording before the change: three changesets are selected on page 2 and submitted; the list comes back on page 1."></video>
+          <figcaption><span class="tag before">Before</span> · On page 2 the last three changesets are selected and submitted. The list comes back at <code>/admin/people/editsdemo/edits</code>, which is page 1, and the pager is a pair of arrows.</figcaption>
+        </figure>
+        <figure class="panel">
+          <video controls muted playsinline preload="metadata" width="1280" height="720" poster="after-2-after-submit-stays-on-page-2.png" src="after.webm" aria-label="Recording after the change: three changesets are selected on page 2 and submitted; the list stays on page 2 and the pager shows page numbers."></video>
+          <figcaption><span class="tag after">After</span> · The same steps. The list stays at <code>…/edits?page=2</code>, the three reverted rows read “Reverted by Open Library”, and the pager shows 1 2 3 4 … 11.</figcaption>
+        </figure>
+      </div>
+      <p class="cap">Both runs do the same thing: open the edit history of a demo account, go to page 2, select the last three changesets, Submit. The recordings are headless, so there is no address bar. The dark label in the top-right corner is added by the recording script and shows the current path and query string; it is not part of the page.</p>
+    </section>
+
+    <section>
+      <h2>Screenshots of both runs</h2>
+      <div class="ba">
+        <figure class="panel shot"><a href="before-1-selected-on-page-2.png"><img src="before-1-selected-on-page-2.png" width="2560" height="1440" loading="lazy" alt="Before: page 2 of the edit history with the last three rows ticked. Under the Submit button the pager is a previous and a next arrow."></a>
+          <figcaption><span class="tag before">Before</span> · three changesets selected on page 2. The pager is two arrows.</figcaption></figure>
+        <figure class="panel shot"><a href="after-1-selected-on-page-2.png"><img src="after-1-selected-on-page-2.png" width="2560" height="1440" loading="lazy" alt="After: page 2 of the edit history with the last three rows ticked. Under the Submit button the pager shows 1, 2, 3, 4, an ellipsis and 11, with 2 highlighted."></a>
+          <figcaption><span class="tag after">After</span> · the same selection. The pager is numbered, with 2 highlighted.</figcaption></figure>
+        <figure class="panel shot"><a href="before-2-after-submit-lands-on-page-1.png"><img src="before-2-after-submit-lands-on-page-1.png" width="2560" height="1440" loading="lazy" alt="Before, after Submit: the path label reads /admin/people/editsdemo/edits with no page number, no row is marked as reverted, and the pager has only a previous and a next arrow."></a>
+          <figcaption><span class="tag before">Before</span> · after Submit: page 1. The reverted rows are on page 2, so nothing on screen confirms the revert.</figcaption></figure>
+        <figure class="panel shot"><a href="after-2-after-submit-stays-on-page-2.png"><img src="after-2-after-submit-stays-on-page-2.png" width="2560" height="1440" loading="lazy" alt="After, after Submit: the path label still reads ?page=2, three rows are marked Reverted by Open Library, and the numbered pager has 2 highlighted."></a>
+          <figcaption><span class="tag after">After</span> · after Submit: still page 2, and the three rows read “Reverted by Open Library”.</figcaption></figure>
+      </div>
+      <p class="cap">Each screenshot opens at full size (2560 × 1440).</p>
+    </section>
+
+    <p class="note">Source: <a href="https://github.com/internetarchive/openlibrary/commit/222c9a1bdf30d642a3a4c50e903568a66ec12929">internetarchive/openlibrary at commit 222c9a1</a> (the merge of #13731; GNU AGPL-3.0). Recorded on a development instance (docker compose in a GitHub Codespace) with a demo account, <code>editsdemo</code>, that has enough small list edits to fill several pages at 100 per page, viewed as the dev admin. “Before” is master at df4a7a7c3; “after” is the pull request branch at d62124068, before it was merged. The recordings and screenshots are the files posted in a comment on the pull request. Unofficial demo for portfolio purposes; not affiliated with or endorsed by Open Library or the Internet Archive.</p>
+  </main>
+</div>
+</body>
+</html>

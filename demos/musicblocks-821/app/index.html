@@ -1,0 +1,49 @@
+<!doctype html>
+<!--
+  Demo entry page, NOT part of sugarlabs/musicblocks-v4. It stands in for
+  modules/masonry/src/playground/index.html so that one playground page can be built as static
+  files and hosted under a sub-path. See main.tsx next to this file for how to reproduce the build.
+
+  Differences from the playground's index.html: the title, the noindex meta, and an empty icon in
+  place of the playground's favicon link (that one points at a third-party host; the empty one also
+  stops the browser asking the host for /favicon.ico). The theme script is copied unchanged, so the
+  page follows the same light/dark rule as the playground.
+-->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Masonry workspace · unofficial demo build of sugarlabs/musicblocks-v4</title>
+    <link rel="icon" href="data:," />
+    <script>
+      (function () {
+        var pref = 'system';
+        try {
+          var stored = localStorage.getItem('mb4_theme_preference');
+          if (stored === 'light' || stored === 'dark' || stored === 'system') {
+            pref = stored;
+          }
+        } catch (e) {}
+
+        try {
+          var isDark =
+            pref === 'dark' ||
+            (pref === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          if (isDark) {
+            document.documentElement.classList.add('dark');
+            document.documentElement.style.colorScheme = 'dark';
+          } else {
+            document.documentElement.classList.remove('dark');
+            document.documentElement.style.colorScheme = 'light';
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <script type="module" crossorigin src="./assets/index-PMCk6XHe.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-C6SnwVxb.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>

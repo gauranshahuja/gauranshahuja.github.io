@@ -1,0 +1,1 @@
+"use strict";(self.webpackChunkkubeflow_workspaces_frontend=self.webpackChunkkubeflow_workspaces_frontend||[]).push([[5628],{45628:(e,s,k)=>{k.r(s)}}]);

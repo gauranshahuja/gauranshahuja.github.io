@@ -1,0 +1,127 @@
+{
+  "id": "notebooks",
+  "name": "notebooks",
+  "metaData": {
+    "name": "notebooks",
+    "type": "app",
+    "buildInfo": {
+      "buildVersion": "0.0.1",
+      "buildName": "kubeflow-workspaces-frontend"
+    },
+    "remoteEntry": {
+      "name": "",
+      "path": "",
+      "type": "global"
+    },
+    "types": {
+      "path": "",
+      "name": "",
+      "zip": "",
+      "api": ""
+    },
+    "globalName": "notebooks",
+    "pluginVersion": "0.18.4",
+    "prefetchInterface": false,
+    "publicPath": "/demos/kubeflow-1441/app/"
+  },
+  "shared": [
+    {
+      "singleton": true,
+      "requiredVersion": "^18",
+      "shareScope": "default",
+      "eager": true,
+      "name": "react-dom",
+      "version": "18.2.0",
+      "id": "notebooks:react-dom",
+      "assets": {
+        "js": {
+          "async": [],
+          "sync": [
+            "app.bundle.js"
+          ]
+        },
+        "css": {
+          "async": [],
+          "sync": [
+            "app.css"
+          ]
+        }
+      },
+      "usedIn": []
+    },
+    {
+      "singleton": true,
+      "requiredVersion": "^7.6.1",
+      "shareScope": "default",
+      "eager": true,
+      "name": "react-router-dom",
+      "version": "7.13.0",
+      "id": "notebooks:react-router-dom",
+      "assets": {
+        "js": {
+          "async": [],
+          "sync": [
+            "app.bundle.js"
+          ]
+        },
+        "css": {
+          "async": [],
+          "sync": [
+            "app.css"
+          ]
+        }
+      },
+      "usedIn": []
+    },
+    {
+      "singleton": true,
+      "requiredVersion": "^7.5.2",
+      "shareScope": "default",
+      "eager": true,
+      "name": "react-router",
+      "version": "7.13.0",
+      "id": "notebooks:react-router",
+      "assets": {
+        "js": {
+          "async": [],
+          "sync": [
+            "app.bundle.js"
+          ]
+        },
+        "css": {
+          "async": [],
+          "sync": [
+            "app.css"
+          ]
+        }
+      },
+      "usedIn": []
+    },
+    {
+      "singleton": true,
+      "requiredVersion": "^18",
+      "shareScope": "default",
+      "eager": true,
+      "name": "react",
+      "version": "18.2.0",
+      "id": "notebooks:react",
+      "assets": {
+        "js": {
+          "async": [],
+          "sync": [
+            "app.bundle.js"
+          ]
+        },
+        "css": {
+          "async": [],
+          "sync": [
+            "app.css"
+          ]
+        }
+      },
+      "usedIn": []
+    }
+  ],
+  "remotes": [],
+  "exposes": []
+}

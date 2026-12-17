@@ -1,0 +1,115 @@
+{
+  "id": "notebooks",
+  "name": "notebooks",
+  "metaData": {
+    "name": "notebooks",
+    "type": "app",
+    "buildInfo": {
+      "buildVersion": "0.0.1",
+      "buildName": "kubeflow-workspaces-frontend"
+    },
+    "remoteEntry": {
+      "name": "",
+      "path": "",
+      "type": "global"
+    },
+    "types": {
+      "path": "",
+      "name": "",
+      "zip": "",
+      "api": ""
+    },
+    "globalName": "notebooks",
+    "pluginVersion": "0.18.4",
+    "prefetchInterface": false,
+    "publicPath": "/demos/kubeflow-1441/app/"
+  },
+  "shared": [
+    {
+      "id": "notebooks:react-dom",
+      "name": "react-dom",
+      "version": "18.2.0",
+      "singleton": true,
+      "requiredVersion": "^18",
+      "assets": {
+        "js": {
+          "async": [],
+          "sync": [
+            "app.bundle.js"
+          ]
+        },
+        "css": {
+          "async": [],
+          "sync": [
+            "app.css"
+          ]
+        }
+      }
+    },
+    {
+      "id": "notebooks:react-router-dom",
+      "name": "react-router-dom",
+      "version": "7.13.0",
+      "singleton": true,
+      "requiredVersion": "^7.6.1",
+      "assets": {
+        "js": {
+          "async": [],
+          "sync": [
+            "app.bundle.js"
+          ]
+        },
+        "css": {
+          "async": [],
+          "sync": [
+            "app.css"
+          ]
+        }
+      }
+    },
+    {
+      "id": "notebooks:react-router",
+      "name": "react-router",
+      "version": "7.13.0",
+      "singleton": true,
+      "requiredVersion": "^7.5.2",
+      "assets": {
+        "js": {
+          "async": [],
+          "sync": [
+            "app.bundle.js"
+          ]
+        },
+        "css": {
+          "async": [],
+          "sync": [
+            "app.css"
+          ]
+        }
+      }
+    },
+    {
+      "id": "notebooks:react",
+      "name": "react",
+      "version": "18.2.0",
+      "singleton": true,
+      "requiredVersion": "^18",
+      "assets": {
+        "js": {
+          "async": [],
+          "sync": [
+            "app.bundle.js"
+          ]
+        },
+        "css": {
+          "async": [],
+          "sync": [
+            "app.css"
+          ]
+        }
+      }
+    }
+  ],
+  "remotes": [],
+  "exposes": []
+}

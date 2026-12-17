@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pan the canvas by dragging the background · Gauransh Ahuja</title>
+<meta name="description" content="Music Blocks v4 (Sugar Labs), pull request #821: dragging the empty background of the block editor pans the whole program. Live build of the merged code and a recording of it.">
+<!-- Demo builds and recordings of other projects are not meant to be indexed as if they were official. -->
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#060607">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%23060607'/%3E%3Cpath fill='%23c8ff2e' d='M5 1h2v2h-2zM7 1h2v2h-2zM9 1h2v2h-2zM3 3h2v2h-2zM11 3h2v2h-2zM3 5h2v2h-2zM3 7h2v2h-2zM7 7h2v2h-2zM9 7h2v2h-2zM11 7h2v2h-2zM3 9h2v2h-2zM11 9h2v2h-2zM3 11h2v2h-2zM11 11h2v2h-2zM5 13h2v2h-2zM7 13h2v2h-2zM9 13h2v2h-2z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../demo.css">
+<style>
+  /* Page-specific layout. Colours, type and panels come from ../demo.css. */
+  code { font: 400 .92em var(--mono); color: var(--ink); }
+
+  /* lede and facts on the left, the recording on the right */
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); grid-template-areas: "top rec" "facts rec"; column-gap: 44px; align-items: start; }
+  .hero-top { grid-area: top; }
+  .facts { grid-area: facts; margin-top: 18px; }
+  .facts p { margin: 0 0 12px; font-size: 15px; color: var(--soft); max-width: 66ch; }
+  .facts b { color: var(--ink); font-weight: 600; }
+  .rec { grid-area: rec; margin: 6px 0 0; }
+  .rec video { display: block; width: 100%; height: auto; background: #fff; }
+
+  .steps li strong { color: var(--ink); font-weight: 600; }
+  .stage { margin-top: 18px; }
+  .stage .live { height: min(78vh, 760px); }
+
+  /* The live build needs a pointer that can hover and room for the palette (320 px) plus a canvas
+     wide enough to show the sample program. Anything else gets the recording and one line saying so. */
+  .for-touch { display: none; }
+  @media (any-hover: none), (max-width: 1099px) {
+    .for-mouse { display: none; }
+    .for-touch { display: block; }
+  }
+  @media (min-width: 1100px) {
+    .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 28px; }
+  }
+  /* On wide screens the editor gets more room than the text column. */
+  @media (min-width: 1181px) {
+    .stage { width: min(calc(100vw - 48px), 1480px); margin-left: calc((100% - min(calc(100vw - 48px), 1480px)) / 2); }
+  }
+  @media (max-width: 899px) {
+    .hero { grid-template-columns: minmax(0, 1fr); grid-template-areas: "top" "rec" "facts"; }
+    .rec { margin: 20px 0 6px; max-width: 520px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <p class="lbl"><span class="sq"></span><a href="../../index.html#open-source">Gauransh Ahuja · back to the résumé</a></p>
+    <p class="lbl">Demo · merged pull request</p>
+  </div>
+  <main>
+    <p class="lbl kicker">Sugar Labs · Music Blocks v4</p>
+    <h1>Pan the canvas by dragging the background</h1>
+
+    <div class="hero">
+      <div class="hero-top">
+        <p class="lede">In the block editor of Music Blocks v4, dragging the empty canvas background now pans the whole program. A press that lands on a brick still drags that brick, and only that brick.</p>
+        <ul class="prs">
+          <li><a href="https://github.com/sugarlabs/musicblocks-v4/pull/821"><b>#821</b> merged 12 Sep 2026 ↗</a></li>
+        </ul>
+      </div>
+
+      <figure class="panel rec">
+        <video id="rec" width="692" height="624" autoplay loop muted playsinline controls preload="auto" poster="pan-first-frame.jpg" aria-label="Recording of the block editor: a pointer presses on the empty canvas and drags; every brick moves with it, then back again.">
+          <source src="pan.mp4" type="video/mp4">
+          <source src="pan.webm" type="video/webm">
+        </video>
+        <script>
+          /* No autoplay for visitors who ask for reduced motion; the controls stay. */
+          (function () {
+            var v = document.getElementById('rec');
+            if (v && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+              v.removeAttribute('autoplay');
+              v.pause();
+            }
+          })();
+        </script>
+        <figcaption>Recorded from the live build, cropped to the canvas. A scripted pointer (the dot) presses on the empty background and drags 150&nbsp;px right and 100&nbsp;px down, then back.</figcaption>
+      </figure>
+
+      <div class="facts">
+        <p><b>In the pull request.</b> Three commits by Gauransh, each with unit tests: a viewport store with one offset for the whole workspace; one interact.js draggable on the canvas that leaves a press on a brick to the brick, with the pan applied as a single <code>translate()</code> on the element that holds the bricks, written from a store subscription instead of React state; and palette drops that take the offset back out, so a brick dropped on a panned canvas lands under the pointer. Before merging, a maintainer added three commits to the same pull request: the open-hand cursor, more tests, and the stop at the origin.</p>
+        <p><b>Also in this build.</b> The Home button (house icon) is later work by another contributor. It returns the view through this store's <code>resetOffset</code> and sizes each tower with <code>measureTowerExtent</code>, the helper from Gauransh's second pull request to this project, <a href="https://github.com/sugarlabs/musicblocks-v4/pull/906">#906</a>. It is lit from the start because the sample tower is measured as reaching past the bottom of the canvas.</p>
+      </div>
+    </div>
+
+    <section class="for-mouse">
+      <h2>Try it</h2>
+      <ol class="steps">
+        <li><strong>Press on the empty canvas, not on a brick, and drag right or down.</strong> The whole program follows the pointer.</li>
+        <li>Drag back the other way. It stops where it started: the pan is clamped at the origin, so from the first position it does not go left or up.</li>
+        <li>Press on a brick and drag. Only that tower moves; the canvas stays where it is.</li>
+      </ol>
+      <div class="panel stage">
+        <header><span class="lbl">The merged code, running</span><span class="lbl">build of abb82c9</span></header>
+        <iframe class="live" src="app/index.html" title="Live build of the Music Blocks v4 block editor" loading="lazy" allow="fullscreen"></iframe>
+      </div>
+    </section>
+
+    <section class="for-touch">
+      <h2>Try it on a laptop</h2>
+      <p>The live build is sized for a laptop screen and a mouse or trackpad, so on this screen the page shows the recording instead. Open it on a laptop to drag the canvas yourself.</p>
+    </section>
+
+    <p class="note">Source: <a href="https://github.com/sugarlabs/musicblocks-v4/tree/abb82c96961058eef2083dccde99d2924acf4f4d">sugarlabs/musicblocks-v4 at commit abb82c96961058eef2083dccde99d2924acf4f4d</a>, the head of develop when this was built on 19 Nov 2026 (the commit is dated 14 Nov 2026); it contains #821's merge commit a1e23bc. Licence: <a href="LICENSE.txt">AGPL-3.0</a> (copy of the repository's LICENSE). The live build is that commit's playground Workspace page, source unchanged, built to static files with Vite; the two files added to build it are in demo-entry/ (<a href="demo-entry/main.tsx" download>main.tsx</a>, <a href="demo-entry/index.html" download>index.html</a>): they mount that one page without the playground's router and draw the strip at the top of the frame. The recording is frames of the same build in headless Chrome while a script dispatches a pointer drag on the canvas background. Unofficial demo for portfolio purposes; not affiliated with or endorsed by Sugar Labs or the Music Blocks project.</p>
+  </main>
+</div>
+</body>
+</html>

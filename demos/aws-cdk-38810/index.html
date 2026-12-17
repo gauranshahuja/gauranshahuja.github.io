@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subnet IPv4 CIDR allocation from an IPAM pool · Gauransh Ahuja</title>
+<meta name="description" content="AWS CDK, pull request #38810: a standalone EC2 Subnet can have its IPv4 CIDR block allocated from an IPAM pool. The README example as merged, next to the CloudFormation template stored in the integration test's snapshot.">
+<!-- Demo builds and recordings of other projects are not meant to be indexed as if they were official. -->
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#060607">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%23060607'/%3E%3Cpath fill='%23c8ff2e' d='M5 1h2v2h-2zM7 1h2v2h-2zM9 1h2v2h-2zM3 3h2v2h-2zM11 3h2v2h-2zM3 5h2v2h-2zM3 7h2v2h-2zM7 7h2v2h-2zM9 7h2v2h-2zM11 7h2v2h-2zM3 9h2v2h-2zM11 9h2v2h-2zM3 11h2v2h-2zM11 11h2v2h-2zM5 13h2v2h-2zM7 13h2v2h-2zM9 13h2v2h-2z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../demo.css">
+<style>
+  /* Page-specific layout. Colours, type and panels come from ../demo.css. */
+  code { font: 400 .92em var(--mono); color: var(--ink); }
+  h1 { text-wrap: balance; }
+  .hero .lede { font-size: 17px; }
+
+  /* Code panels: heading in the panel bar, the file's text, then where it comes from. */
+  .pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  figure.panel { margin: 0; min-width: 0; display: flex; flex-direction: column; }
+  .panel > header { align-items: center; flex-wrap: wrap; row-gap: 2px; }
+  .panel > header h2 { margin: 0; line-height: 1.5; }
+  pre.code { --pad: 18px; flex: 1 1 auto; padding: 16px var(--pad); scrollbar-width: thin; scrollbar-color: #3a3a44 transparent; }
+  pre.code:focus-visible { outline: 2px solid var(--lime); outline-offset: -2px; }
+  pre.code code { display: block; width: max-content; min-width: 100%; font: inherit; color: inherit; }
+  /* A marked line gets a band across the panel. The text inside is still exactly the file's. */
+  pre.code b { display: inline-block; width: calc(100% + 2 * var(--pad)); margin: 0 calc(-1 * var(--pad)); padding: 0 var(--pad); background: rgba(200, 255, 46, .09); box-shadow: inset 2px 0 0 var(--lime); }
+  /* A line that is not in the file: it says which lines are left out. */
+  pre.code .cut { color: var(--mute); font-style: normal; -webkit-user-select: none; user-select: none; }
+
+  figcaption { display: grid; align-content: start; gap: 3px; }
+  figcaption .path { font: 400 12.5px/1.5 var(--mono); color: var(--ink); overflow-wrap: anywhere; text-decoration-color: var(--mute); text-underline-offset: 3px; }
+  figcaption .path:hover { color: var(--lime); }
+  figcaption .at { font: 600 10.5px/1.5 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }
+  figcaption .sha { text-transform: none; letter-spacing: .06em; }
+  figcaption .say { margin: 5px 0 0; max-width: 64ch; }
+
+  /* Second row: where the template comes from, beside the test that produced it. */
+  .behind { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px 44px; align-items: start; }
+  .facts h2 { margin-top: 26px; }
+  .facts h2:first-child { margin-top: 0; }
+  .facts p { margin: 0 0 12px; font-size: 15px; color: var(--soft); max-width: 66ch; }
+  .facts a { text-decoration-color: var(--mute); text-underline-offset: 3px; }
+  .facts a:hover { color: var(--lime); }
+
+  .note { overflow-wrap: anywhere; }
+
+  @media (min-width: 1000px) {
+    /* Title on the left, lede and pull request on the right, so the code starts higher on a laptop screen. */
+    .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 372px); column-gap: 44px; align-items: end; }
+    .hero h1 { font-size: clamp(34px, 5.2vw, 68px); margin-bottom: 0; }
+    .hero .lede { margin-bottom: 16px; }
+    .hero .prs { margin-bottom: 0; }
+    .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .behind { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+    /* The bar, the code and the caption of the two panels share rows, so the code starts and ends level. */
+    @supports (grid-template-rows: subgrid) {
+      .pair { row-gap: 0; }
+      .pair figure.panel { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: subgrid; grid-row: span 3; }
+    }
+  }
+  @media (max-width: 520px) {
+    pre.code { --pad: 14px; }
+  }
+  @media (max-width: 380px) {
+    h1 { font-size: 31px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <p class="lbl"><span class="sq"></span><a href="../../index.html#open-source">Gauransh Ahuja · back to the résumé</a></p>
+    <p class="lbl">Demo · merged pull request</p>
+  </div>
+  <main>
+    <div class="hero">
+      <div class="hero-main">
+        <p class="lbl kicker">AWS · AWS CDK</p>
+        <h1>Subnet IPv4 CIDR allocation from an IPAM pool</h1>
+      </div>
+      <div class="hero-side">
+        <p class="lede">A standalone <code>Subnet</code> in AWS CDK needed a concrete <code>cidrBlock</code>. With the new <code>ipv4IpamAllocation</code> prop it gets its IPv4 CIDR block from an Amazon VPC IP Address Manager (IPAM) pool at deploy time instead.</p>
+        <ul class="prs">
+          <li><a href="https://github.com/aws/aws-cdk/pull/38810"><b>#38810</b> merged 16 Nov 2026 ↗</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <section class="pair" aria-label="What you write, what it synthesises">
+      <figure class="panel">
+        <header><h2>What you write</h2><span class="lbl">README example · as merged</span></header>
+<pre class="code" tabindex="0" role="region" aria-label="README example, lines 446 to 469"><code>declare const vpc: ec2.Vpc;
+declare const ipam: ec2.CfnIPAM;
+
+const pool = new ec2.CfnIPAMPool(this, 'SubnetPool', {
+  addressFamily: 'ipv4',
+  ipamScopeId: ipam.attrPrivateDefaultScopeId,
+  locale: this.region,
+  sourceResource: {
+    resourceId: vpc.vpcId,
+    resourceOwner: this.account,
+    resourceRegion: this.region,
+    resourceType: 'vpc',
+  },
+  provisionedCidrs: [{ cidr: vpc.vpcCidrBlock }],
+});
+
+const subnet = new ec2.Subnet(this, 'IpamSubnet', {
+  vpcId: vpc.vpcId,
+  availabilityZone: vpc.availabilityZones[0],
+<b>  ipv4IpamAllocation: {</b>
+<b>    ipamPool: pool,</b>
+<b>    netmaskLength: 24,</b>
+<b>  },</b>
+});</code></pre>
+        <figcaption>
+          <a class="path" href="https://github.com/aws/aws-cdk/blob/16c42cbd230f0a7d4d87566cbddfd3ea0181ff58/packages/aws-cdk-lib/aws-ec2/README.md?plain=1#L446-L469">packages/aws-cdk-lib/aws-ec2/README.md</a>
+          <span class="at">Lines 446–469 · commit <span class="sha">16c42cbd2</span></span>
+          <p class="say">The example from "Allocating a subnet CIDR from AWS IPAM", the README section this pull request adds. The marked lines use the new prop.</p>
+        </figcaption>
+      </figure>
+      <figure class="panel">
+        <header><h2>What it synthesises</h2><span class="lbl">CloudFormation · as merged</span></header>
+<pre class="code" tabindex="0" role="region" aria-label="CloudFormation template, lines 932 to 957"><code><i class="cut">… lines 1–931 not shown</i>
+  "IpamSubnet78671F8A": {
+   "Type": "AWS::EC2::Subnet",
+   "Properties": {
+    "AvailabilityZone": {
+     "Fn::Select": [
+      0,
+      {
+       "Fn::GetAZs": ""
+      }
+     ]
+    },
+<b>    "Ipv4IpamPoolId": {</b>
+<b>     "Ref": "Pool"</b>
+<b>    },</b>
+<b>    "Ipv4NetmaskLength": 24,</b>
+    "Tags": [
+     {
+      "Key": "Name",
+      "Value": "aws-cdk-ec2-ipam-subnet/IpamSubnet"
+     }
+    ],
+    "VpcId": {
+     "Ref": "Vpc8378EB38"
+    }
+   }
+  },
+<i class="cut">… lines 958–1028 not shown</i></code></pre>
+        <figcaption>
+          <a class="path" href="https://github.com/aws/aws-cdk/blob/16c42cbd230f0a7d4d87566cbddfd3ea0181ff58/packages/@aws-cdk-testing/framework-integ/test/aws-ec2/test/integ.subnet-ipam.js.snapshot/aws-cdk-ec2-ipam-subnet.template.json#L932-L957">packages/@aws-cdk-testing/framework-integ/test/aws-ec2/test/integ.subnet-ipam.js.snapshot/aws-cdk-ec2-ipam-subnet.template.json</a>
+          <span class="at">Lines 932–957 of 1,028 · commit <span class="sha">16c42cbd2</span></span>
+          <p class="say">The subnet resource, complete, from the template stored in the snapshot of the pull request's integration test, which passes the same props to <code>Subnet</code>. It has no <code>CidrBlock</code>; the two marked properties are rendered instead.</p>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="behind">
+      <div class="facts">
+        <h2>Where the template comes from</h2>
+        <p>From this integration test, not from the README example itself. The test builds an IPAM, a VPC with the CIDR <code>10.0.0.0/16</code> and a resource planning pool for that VPC, whose construct ID is <code>Pool</code> (hence <code>"Ref": "Pool"</code>). It then makes the same <code>Subnet</code> call and expects the deployed subnet's CIDR to be <code>10.0.0.0/24</code>. The template is its stored snapshot.</p>
+        <h2>In the pull request</h2>
+        <p>Gauransh's commits make <code>cidrBlock</code> optional on <code>SubnetProps</code> and add <code>ipv4IpamAllocation</code>. Construction fails if both or neither is set, or if the netmask length is outside /16 to /28. The unit tests, the README section and this integration test come with them.</p>
+        <p>Two commits by a maintainer make the test wait until IPAM has discovered the VPC and delete its IPAM on teardown, and add the snapshot from a real deployment. <a href="https://github.com/aws/aws-cdk/pull/38810/commits/4cbdaa09462a3b61306904527e520316ec54a980">The first one's message</a> records that the subnet was allocated <code>10.0.0.0/24</code> and the assertion passed.</p>
+      </div>
+      <figure class="panel">
+        <header><span class="lbl">The integration test</span><span class="lbl">as merged</span></header>
+<pre class="code" tabindex="0" role="region" aria-label="Integration test, lines 111 to 133"><code><i class="cut">… lines 1–110 not shown</i>
+const subnet = new Subnet(stack, 'IpamSubnet', {
+  vpcId: vpc.vpcId,
+  availabilityZone: vpc.availabilityZones[0],
+<b>  ipv4IpamAllocation: {</b>
+<b>    ipamPool: pool,</b>
+<b>    netmaskLength: 24,</b>
+<b>  },</b>
+});
+
+const integ = new IntegTest(app, 'SubnetIpam', {
+  testCases: [stack],
+});
+
+// The first allocation from a fresh pool is the lowest /24 of the provisioned range
+integ.assertions.awsApiCall('EC2', 'describeSubnets', {
+  SubnetIds: [subnet.subnetId],
+}).expect(ExpectedResult.objectLike({
+  Subnets: [
+    {
+      CidrBlock: '10.0.0.0/24',
+    },
+  ],
+}));</code></pre>
+        <figcaption>
+          <a class="path" href="https://github.com/aws/aws-cdk/blob/16c42cbd230f0a7d4d87566cbddfd3ea0181ff58/packages/@aws-cdk-testing/framework-integ/test/aws-ec2/test/integ.subnet-ipam.ts#L111-L133">packages/@aws-cdk-testing/framework-integ/test/aws-ec2/test/integ.subnet-ipam.ts</a>
+          <span class="at">Lines 111–133 of 133 · commit <span class="sha">16c42cbd2</span></span>
+          <p class="say">The last 23 lines of the test: the same <code>Subnet</code> call, then the check on the deployed subnet.</p>
+        </figcaption>
+      </figure>
+    </section>
+
+    <p class="note">Source: <a href="https://github.com/aws/aws-cdk/commit/16c42cbd230f0a7d4d87566cbddfd3ea0181ff58">aws/aws-cdk at commit 16c42cbd230f0a7d4d87566cbddfd3ea0181ff58</a>, the squash merge of #38810 on 16 Nov 2026. Licence: Apache-2.0 (copies of the repository's <a href="LICENSE.txt">LICENSE</a> and <a href="NOTICE.txt">NOTICE</a> are in this folder). The three code blocks are the text of the named files at that commit, fetched from GitHub on 19 Nov 2026 and compared with the files line by line; lines left out are marked, nothing is reworded, and nothing was synthesised or deployed for this page. Unofficial demo for portfolio purposes; not affiliated with or endorsed by the AWS CDK project or Amazon Web Services.</p>
+  </main>
+</div>
+</body>
+</html>

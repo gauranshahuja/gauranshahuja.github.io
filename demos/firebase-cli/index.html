@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The emulator banner shows the listen address · Gauransh Ahuja</title>
+<meta name="description" content="Firebase CLI (Google), pull requests #11407, #11042 and #11509: the emulator startup banner prints the real listen address, shown here as the CLI printed it.">
+<!-- Demo builds and recordings of other projects are not meant to be indexed as if they were official. -->
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#060607">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%23060607'/%3E%3Cpath fill='%23c8ff2e' d='M5 1h2v2h-2zM7 1h2v2h-2zM9 1h2v2h-2zM3 3h2v2h-2zM11 3h2v2h-2zM3 5h2v2h-2zM3 7h2v2h-2zM7 7h2v2h-2zM9 7h2v2h-2zM11 7h2v2h-2zM3 9h2v2h-2zM11 9h2v2h-2zM3 11h2v2h-2zM11 11h2v2h-2zM5 13h2v2h-2zM7 13h2v2h-2zM9 13h2v2h-2z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../demo.css">
+<style>
+  code { font: 400 .92em var(--mono); color: var(--ink); overflow-wrap: anywhere; }
+  .nb { white-space: nowrap; }
+  .cap { font-size: 14px; color: var(--soft); margin: 12px 0 0; max-width: 78ch; }
+  .panel + .panel, .cap + .panel { margin-top: 18px; }
+  /* short blocks wrap instead of scrolling, so the marked part stays on screen on a phone */
+  pre.term.fold { white-space: pre-wrap; overflow-wrap: anywhere; }
+  /* grey lines are steps, not output */
+  pre.term i { font-style: normal; color: var(--mute); }
+  /* the tick comes from a fallback font; hold it to one cell so the box border lines up */
+  pre.term .g { display: inline-block; width: 1ch; }
+  .more { list-style: none; padding: 0; margin: 0; display: grid; gap: 26px; }
+  .more li { border-top: 1px solid var(--line); padding-top: 14px; color: var(--soft); min-width: 0; }
+  .more li > p:first-child { margin: 0 0 14px; max-width: 78ch; }
+  .more a { font: 600 12px var(--mono); letter-spacing: .12em; color: var(--lime); text-decoration: none; margin-right: 10px; }
+  .more .panel { max-width: 860px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <p class="lbl"><span class="sq"></span><a href="../../index.html#open-source">Gauransh Ahuja · back to the résumé</a></p>
+    <p class="lbl">Demo · merged pull requests</p>
+  </div>
+  <main>
+    <p class="lbl kicker">Google · Firebase CLI</p>
+    <h1>The emulator banner shows the listen address</h1>
+    <p class="lede">When the Emulator UI or Hub is set to listen on <code>0.0.0.0</code>, the startup banner kept printing <code>127.0.0.1</code>, which looked as if the setting had been ignored. The links stay connectable, and the banner now prints the real listen address next to them.</p>
+    <ul class="prs">
+      <li><a href="https://github.com/firebase/firebase-tools/pull/11407"><b>#11407</b> merged 3 Nov 2026 ↗</a></li>
+    </ul>
+
+    <section>
+      <h2>What the CLI prints</h2>
+      <div class="panel">
+        <header><span class="lbl">The two lines that change</span><span class="lbl">#11407</span></header>
+<pre class="term fold">i  View Emulator UI at http://127.0.0.1:4000/ <b>(listening on 0.0.0.0:4000)</b>
+...
+  Emulator Hub host: 127.0.0.1 port: 4400 <b>(listening on 0.0.0.0:4400)</b></pre>
+      </div>
+      <div class="panel" id="real">
+        <header><span class="lbl">Real output · firebase emulators:start</span><span class="lbl">#11407</span></header>
+<pre class="term">┌───────────────────────────────────────────────────────────────────────────┐
+│ <span class="g">✔</span>  All emulators ready! It is now safe to connect your app.               │
+│ i  View Emulator UI at http://127.0.0.1:4000/ <b>(listening on 0.0.0.0:4000)</b> │
+└───────────────────────────────────────────────────────────────────────────┘
+
+┌────────────────┬────────────────┬────────────────────────────┐
+│ Emulator       │ Host:Port      │ View in Emulator UI        │
+├────────────────┼────────────────┼────────────────────────────┤
+│ Authentication │ 127.0.0.1:9099 │ http://127.0.0.1:4000/auth │
+└────────────────┴────────────────┴────────────────────────────┘
+  Emulator Hub host: 127.0.0.1 port: 4400 <b>(listening on 0.0.0.0:4400)</b>
+  Other reserved ports: 4500</pre>
+      </div>
+      <p class="cap">Run: <code>firebase emulators:start <span class="nb">--project demo-test6222</span></code> from a build of the branch, with the auth emulator and <code>ui.host</code> and <code>hub.host</code> set to <code>0.0.0.0</code> in <code>firebase.json</code>. The marked text is what the change adds. When an emulator listens on a normal host, nothing is added.</p>
+    </section>
+
+    <section>
+      <h2>Two more merged fixes in the same CLI</h2>
+      <ul class="more">
+        <li>
+          <p><a href="https://github.com/firebase/firebase-tools/pull/11042">#11042 ↗</a>The Firestore emulator warns instead of crashing when the rules watcher fails. Merged 28 Oct 2026.</p>
+          <div class="panel">
+            <header><span class="lbl">Unit test with the fix stashed</span><span class="lbl">#11042</span></header>
+<pre class="term fold">expected [Function] to not throw an error but 'Error: ENOSPC…' was thrown</pre>
+          </div>
+          <p class="cap">Run: the new unit test that makes the rules watcher emit <code>"error"</code>, with the source change stashed. This is the crash the fix removes; the message is abbreviated as in the pull request. With the fix the test passes and one labelled warning is logged.</p>
+          <div class="panel">
+            <header><span class="lbl">Manual run · firebase emulators:start --only firestore</span><span class="lbl">#11042</span></header>
+<pre class="term fold">All emulators ready
+<i># a valid line is appended to firestore.rules</i>
+Change detected, updating rules...
+Rules updated.
+<i># an invalid line is appended to firestore.rules</i>
+firestore.rules:10:1 - ERROR Unexpected 'this'.</pre>
+          </div>
+          <p class="cap">Run: <code>firebase emulators:start <span class="nb">--only firestore</span> <span class="nb">--project demo-4298</span></code> on a local build (Windows 10, Node 24.18.0, Java 21), then <code>firestore.rules</code> edited while it ran. These are the lines the pull request quotes from that run; the grey lines are the steps, and the output in between is left out. Nothing is marked, because this run shows what the fix leaves alone: rules are still watched and reloaded. A real watcher failure on a CI image was not reproduced end to end; the unit test simulates it.</p>
+        </li>
+        <li>
+          <p><a href="https://github.com/firebase/firebase-tools/pull/11509">#11509 ↗</a><code class="nb">deploy --dry-run</code> no longer creates a missing Firestore database; it logs the database a deploy would create and in which location. Merged 17 Nov 2026.</p>
+        </li>
+      </ul>
+    </section>
+
+    <p class="note">Source: <a href="https://github.com/firebase/firebase-tools/commit/9eb4cc954dddac6d6f300dd9c1fae2fef1610df7">firebase/firebase-tools at commit 9eb4cc9</a> (the merge of #11407; MIT). Every output block above is copied from the description of the pull request named in its header, where it is reported from a run of the built branch or of its tests. No output is shown for #11509 because its description reports unit tests and quotes no output. Unofficial demo for portfolio purposes; not affiliated with or endorsed by Firebase or Google.</p>
+  </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Secret-modal errors beside the action buttons · Gauransh Ahuja</title>
+<meta name="description" content="Kubeflow Notebooks, pull request #1441: errors in the secret dialog are shown next to the action buttons and cleared on edit. Live build of the merged code and the before/after screenshots from the pull request.">
+<!-- Demo builds and recordings of other projects are not meant to be indexed as if they were official. -->
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#060607">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%23060607'/%3E%3Cpath fill='%23c8ff2e' d='M5 1h2v2h-2zM7 1h2v2h-2zM9 1h2v2h-2zM3 3h2v2h-2zM11 3h2v2h-2zM3 5h2v2h-2zM3 7h2v2h-2zM7 7h2v2h-2zM9 7h2v2h-2zM11 7h2v2h-2zM3 9h2v2h-2zM11 9h2v2h-2zM3 11h2v2h-2zM11 11h2v2h-2zM5 13h2v2h-2zM7 13h2v2h-2zM9 13h2v2h-2z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../demo.css">
+<style>
+  /* Page-specific layout. Colours, type and panels come from ../demo.css. */
+  code { font: 400 .92em var(--mono); color: var(--ink); }
+  .prs a[href^="#"] b { color: var(--ink); }
+
+  /* The screenshots are 1600 x 915 and mostly white form. Each figure shows the left 900 px of
+     its screenshot (the error box, the fields and the buttons are all there) so the text stays
+     readable at half the page width; the caption links to the whole image. */
+  .shot .crop { display: block; aspect-ratio: 900 / 915; overflow: hidden; background: #000; }
+  .shot .crop img { display: block; width: 177.78%; max-width: none; height: auto; margin-left: -7.8%; }
+  figcaption a { color: var(--ink); }
+  figcaption q { color: var(--ink); quotes: "“" "”"; }
+
+  .facts { margin-top: 18px; }
+  .facts p { margin: 0 0 12px; font-size: 15px; color: var(--soft); max-width: 74ch; }
+  .facts b { color: var(--ink); font-weight: 600; }
+
+  .steps li b { color: var(--ink); font-weight: 600; }
+  .steps li q { color: var(--ink); quotes: "“" "”"; }
+  .stage { margin-top: 18px; }
+  /* tall enough for the dialog, short enough that the steps stay on screen above it */
+  .stage .live { height: clamp(520px, 72vh, 680px); }
+
+  /* three screenshots in a row: stale error, message that has moved on, no error */
+  .seq { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  .seq .crop { aspect-ratio: 640 / 915; }
+  .seq .crop img { width: 250%; margin-left: -15%; }
+
+  /* The app's own layout needs about a laptop's width: below that the page shows the screenshots
+     and one line saying so. */
+  .for-narrow { display: none; }
+  @media (max-width: 999px) {
+    .for-wide { display: none; }
+    .for-narrow { display: block; }
+  }
+  @media (min-width: 1000px) {
+    /* left column: how to get to the dialog; right column: what to watch */
+    .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(4, auto); grid-auto-flow: column; column-gap: 36px; }
+  }
+  @media (max-width: 760px) {
+    .seq { grid-template-columns: 1fr; }
+    .seq .crop { aspect-ratio: 900 / 915; }
+    .seq .crop img { width: 177.78%; margin-left: -7.8%; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <p class="lbl"><span class="sq"></span><a href="../../index.html#open-source">Gauransh Ahuja · back to the résumé</a></p>
+    <p class="lbl">Demo · merged pull request</p>
+  </div>
+  <main>
+    <p class="lbl kicker">Kubeflow · Kubeflow Notebooks</p>
+    <h1>Secret-modal errors beside the action buttons</h1>
+    <p class="lede">In the secret dialog of Kubeflow Notebooks, the error now appears directly above the Attach and Cancel buttons instead of at the top of the form. It changes as the fields are corrected and is gone once the form is valid.</p>
+    <ul class="prs">
+      <li><a href="https://github.com/kubeflow/notebooks/pull/1441"><b>#1441</b> merged 5 Oct 2026 ↗</a></li>
+      <li class="for-wide"><a href="#try"><b>Live</b> the merged code, running ↓</a></li>
+    </ul>
+
+    <section>
+      <h2>Before and after</h2>
+      <div class="ba">
+        <figure class="panel shot">
+          <span class="crop"><img src="before-1-empty-submit.png" width="1600" height="915" alt="Before: the Attach New Secret dialog with every field empty. A red error box reading Secret name is required sits at the top of the dialog, above the Secret name field. The Attach and Cancel buttons are at the bottom."></span>
+          <figcaption><span class="tag before">Before</span> · Attach is pressed on an empty form. The error box is at the top of the dialog, away from the Attach button. <a href="before-1-empty-submit.png">Whole screenshot</a></figcaption>
+        </figure>
+        <figure class="panel shot">
+          <span class="crop"><img src="after-1-empty-submit.png" width="1600" height="915" alt="After: the same dialog with every field empty. The red error box, reading Error: Secret name is required, sits directly above the Attach and Cancel buttons."></span>
+          <figcaption><span class="tag after">After</span> · The same action. The error box is directly above the Attach and Cancel buttons. <a href="after-1-empty-submit.png">Whole screenshot</a></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="for-wide" id="try">
+      <h2>Try it</h2>
+      <ol class="steps">
+        <li>In the frame, click the workspace name <b>my-notebook-1</b>.</li>
+        <li>In the panel that opens, choose <b>Actions</b>, then <b>Edit</b>.</li>
+        <li>Under Summary on the right, click the last card, <b>Properties</b>.</li>
+        <li>Scroll down to Secrets and click <b>Attach New Secret</b>.</li>
+        <li><b>Click Attach with the form empty.</b> <q>Error: Secret name is required</q> appears directly above the Attach and Cancel buttons.</li>
+        <li>Type a secret name such as <code>my-secret</code>. The message moves on to the next problem: <q>Error: Key is required (pair 1)</q>.</li>
+        <li>Type a key such as <code>username</code>. The error box is gone.</li>
+      </ol>
+      <div class="panel stage">
+        <header><span class="lbl">The merged code, running</span><span class="lbl">build of 2589036 · mock data</span></header>
+        <iframe class="live" src="app/" title="Live build of the Kubeflow Notebooks frontend with mock data" loading="lazy"></iframe>
+      </div>
+      <div class="facts">
+        <p><b>What runs in the frame.</b> The project's frontend with its own in-app mock API switched on: the workspaces and secrets are mock data, there is no backend, and nothing is saved. The frame makes no requests to other sites, so the workspace-kind logos, which the mock data loads from other sites, show the app's <q>Cannot load logo image</q> fallback.</p>
+        <p><b>Also in this build.</b> It is the head of the project's default branch, later than the merge. Two later changes by other contributors show in this dialog: the key/value rows are a table (<a href="https://github.com/kubeflow/notebooks/pull/1566">#1566</a>), and an empty value is allowed (<a href="https://github.com/kubeflow/notebooks/pull/1591">#1591</a>), so here the error clears once a name and a key are filled in. The screenshots on this page are from the pull request itself.</p>
+      </div>
+    </section>
+
+    <section class="for-narrow">
+      <h2>Try it on a laptop</h2>
+      <p>This page also runs the merged code as a live build, with mock data. The app needs a laptop-sized window, so on this screen the page shows the screenshots only. Open it on a laptop to click through the dialog yourself.</p>
+    </section>
+
+    <section>
+      <h2>Cleared on edit</h2>
+      <div class="seq">
+        <figure class="panel shot">
+          <span class="crop"><img src="before-2-form-valid-error-stays.png" width="1600" height="915" alt="Before: the dialog with the Secret name field reading my-secret and the key field reading username. The red error box at the top still reads Secret name is required."></span>
+          <figcaption><span class="tag before">Before</span> · The name and the key are filled in. The box at the top still reads <q>Secret name is required</q>. <a href="before-2-form-valid-error-stays.png">Whole screenshot</a></figcaption>
+        </figure>
+        <figure class="panel shot">
+          <span class="crop"><img src="after-2-name-typed.png" width="1600" height="915" alt="After: the Secret name field reads my-secret and has focus. The error box above the Attach and Cancel buttons now reads Error: Key is required (pair 1)."></span>
+          <figcaption><span class="tag after">After</span> · A name is typed. The message has moved on to the next problem: <q>Error: Key is required (pair 1)</q>. <a href="after-2-name-typed.png">Whole screenshot</a></figcaption>
+        </figure>
+        <figure class="panel shot">
+          <span class="crop"><img src="after-3-form-valid.png" width="1600" height="915" alt="After: the Secret name field reads my-secret and the key field reads username. There is no error box above the Attach and Cancel buttons."></span>
+          <figcaption><span class="tag after">After</span> · The name and the key are filled in. No error box. <a href="after-3-form-valid.png">Whole screenshot</a></figcaption>
+        </figure>
+      </div>
+      <div class="facts">
+        <p><b>In the pull request.</b> A new shared component, <code>ModalErrorFooter</code>, renders the error alert inside the modal footer, above the buttons; the secret dialog uses it. Validation errors are no longer stored when Attach is pressed: they are derived from the current field values and shown from the first submit attempt on, which is why the message follows the form. An error returned by the API for a failed create or update is kept, and cleared as soon as the form is edited. 8 files, +340 −25, including 7 unit tests and 4 Cypress cases.</p>
+      </div>
+    </section>
+
+    <p class="note">Source: <a href="https://github.com/kubeflow/notebooks/tree/25890365e27be3749ea5a774a2409bd2d312aa15">kubeflow/notebooks at commit 25890365e27be3749ea5a774a2409bd2d312aa15</a>, the head of the default branch <code>notebooks-v2</code> when this was built on 19 Nov 2026 (the commit is dated 13 Nov 2026); it contains #1441's merge commit <a href="https://github.com/kubeflow/notebooks/commit/6ad084d3193178a2bb634431279771d231fa0216">6ad084d3193178a2bb634431279771d231fa0216</a>. Licence: <a href="LICENSE.txt">Apache-2.0</a> (copy of the repository's LICENSE). The live build is that commit's frontend, source unchanged, built with the project's own production webpack config with its in-app mock API switched on; what was added around the build output so that it can be hosted as static files is listed in <a href="BUILD-NOTES.txt">BUILD-NOTES.txt</a>. The five screenshots were taken on the project's mocked dev server before and after the change, and are the ones posted on the pull request. Unofficial demo for portfolio purposes; not affiliated with or endorsed by Kubeflow.</p>
+  </main>
+</div>
+</body>
+</html>
